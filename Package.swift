@@ -1,4 +1,5 @@
-// swift-tools-version:6.4
+// swift-tools-version:6.2
+// [MianShu fork] 本分支只做 Swift 6.2 (Xcode 26.3) 兼容补丁，其余与上游 main 一致；见 MIANSHU-FORK.md。
 // OpenUI for Swift, installable by URL: SwiftPM reads a package from the root of a repository, so
 // this manifest exposes the products of packages/swift-lang and of the Swift component libraries
 // (packages/libraries/intelligent-ui-swift) with targets that point at their sources. Those packages

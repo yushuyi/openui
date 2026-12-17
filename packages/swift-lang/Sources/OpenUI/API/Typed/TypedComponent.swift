@@ -5,16 +5,10 @@ import SwiftUI
 /// Makes a SwiftUI `View` struct a component (react-lang `defineComponent`): its stored
 /// properties are the props in order, its `///` comments the descriptions the model reads.
 @attached(member, names: named(openUIComponent), named(openUIComponentName), named(openUIMake), named(_openUIOwner))
-@attached(memberAttribute)
+// [MianShu fork] 去掉 `@attached(memberAttribute)` 与 `@attached(body)`：Swift 6.2 无 body 宏（见 _typedView）。
 @attached(extension, conformances: OpenUIComponentType, OpenUIPropValue)
 public macro OpenUIComponent() =
     #externalMacro(module: "OpenUIMacros", type: "OpenUIComponentMacro")
-
-/// Expansion only: `@OpenUIComponent` puts it on the view's `body`, which then draws as the element
-/// the struct was made from (`_OpenUIComponentBody`).
-@_documentation(visibility: internal)
-@attached(body)
-public macro _OpenUIBody() = #externalMacro(module: "OpenUIMacros", type: "OpenUIBodyMacro")
 
 /// A type the model writes as data: on a struct a named model (listed like a component, read by
 /// its parent), with `(.inline)` an inline object (`z.object`), on an enum a union (`z.union`).
@@ -81,9 +75,11 @@ extension OpenUIComponentContext {
     @ViewBuilder
     public func _typedView<V: View>(_ make: (OpenUIComponentContext) -> V?) -> some View {
         if let view = make(self) {
-            view
-                .environment(\.openUITrigger, OpenUITrigger(owner: _owner, form: node.drawnFormScope))
-                .environment(\.openUIStatementId, node.element.statementId)
+            // [MianShu fork] 上游由 body 宏在这个 view 的 body 上包 `_OpenUIComponentBody(_openUIOwner)`；
+            // Swift 6.2 没有 body 宏，改在 NodeHost 调本方法的这一层包，NodeHost 路径行为等价。
+            // shortcut: 组件作为类型化属性/union case 被父组件直接画时不经过这里，缺这层包装；
+            // 升级到 Swift 6.4 后删掉本 fork，改回上游。
+            _OpenUIComponentBody(_owner) { view }
         } else {
             OpenUIEmpty()
         }

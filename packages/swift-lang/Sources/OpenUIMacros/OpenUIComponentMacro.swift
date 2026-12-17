@@ -23,7 +23,8 @@ struct OpenUIMacrosPlugin: CompilerPlugin {
 /// body, where every type the properties name is in scope (a type nested next to this one too); the
 /// extension adds the conformances; the `body` gets `@_OpenUIBody`, which draws it as the element
 /// the value was made from (its own trigger, wherever a parent draws the struct).
-public struct OpenUIComponentMacro: ExtensionMacro, MemberMacro, MemberAttributeMacro {
+// [MianShu fork] Swift 6.2 无 body 宏：去掉 MemberAttributeMacro/@_OpenUIBody，包装移到 _typedView。
+public struct OpenUIComponentMacro: ExtensionMacro, MemberMacro {
     public static func expansion(of node: AttributeSyntax, attachedTo decl: some DeclGroupSyntax,
                                  providingExtensionsOf type: some TypeSyntaxProtocol, conformingTo protocols: [TypeSyntax],
                                  in context: some MacroExpansionContext) throws -> [ExtensionDeclSyntax] {
@@ -43,13 +44,6 @@ public struct OpenUIComponentMacro: ExtensionMacro, MemberMacro, MemberAttribute
         return model.componentMembers
     }
 
-    /// `@_OpenUIBody` on the view's `body` (a computed `var body`).
-    public static func expansion(of node: AttributeSyntax, attachedTo decl: some DeclGroupSyntax,
-                                 providingAttributesFor member: some DeclSyntaxProtocol,
-                                 in context: some MacroExpansionContext) throws -> [AttributeSyntax] {
-        guard isBody(member), read(node, decl, SilentContext(context)) != nil else { return [] }
-        return ["@_OpenUIBody"]
-    }
 
     /// The view's `body`: one computed instance `var body`.
     static func isBody(_ member: some DeclSyntaxProtocol) -> Bool {
